@@ -129,7 +129,9 @@ public class KeyboardImeService extends InputMethodService {
     }
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER && keyboardShown) {
+        if (keyboardShown &&
+                (keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                keyCode == KeyEvent.KEYCODE_ENTER)) {
             event.startTracking();
             if (flag) {
                 Log.d("Test", "Short");
@@ -160,10 +162,10 @@ public class KeyboardImeService extends InputMethodService {
             steerOnKeyboard(keyCode, event);
             return true;
         }
-        if (keyboardShown && keyCode == KeyEvent.KEYCODE_BACK){
-            hideKeyboard();
-            return true;
-        }
+//        if (keyboardShown && keyCode == KeyEvent.KEYCODE_BACK){
+//            hideKeyboard();
+//            return true;
+//        }
         return super.onKeyDown(keyCode, event);
     }
 
@@ -177,7 +179,6 @@ public class KeyboardImeService extends InputMethodService {
                 case KeyEvent.KEYCODE_1:
                     wholeWord = "";
                     previousString = "";
-                    Log.d("MOD 1 QWERTY","selected");
                     KEYBOARD_VERSION = 4;
                     rootView = (FrameLayout) this.getLayoutInflater().inflate(R.layout.keyboard_layout, null);
                     controller = new Controller(getApplicationContext(), rootView, KEYBOARD_VERSION);
@@ -189,6 +190,17 @@ public class KeyboardImeService extends InputMethodService {
                     wholeWord = "";
                     previousString = "";
                     KEYBOARD_VERSION = 3;
+                    rootView = (FrameLayout) this.getLayoutInflater().inflate(R.layout.keyboard_layout, null);
+                    controller = new Controller(getApplicationContext(), rootView, KEYBOARD_VERSION);
+                    controller.drawKeyboard();
+                    setInputView(rootView);
+
+                    break;
+                case KeyEvent.KEYCODE_3:
+                    Log.d("MOD 3 ABC","selected");
+                    wholeWord = "";
+                    previousString = "";
+                    KEYBOARD_VERSION = 1;
                     rootView = (FrameLayout) this.getLayoutInflater().inflate(R.layout.keyboard_layout, null);
                     controller = new Controller(getApplicationContext(), rootView, KEYBOARD_VERSION);
                     controller.drawKeyboard();
@@ -243,7 +255,7 @@ public class KeyboardImeService extends InputMethodService {
     public boolean typeOnKeyboard(int keyCode, KeyEvent event) {
         Log.d("dalej", String.valueOf(keyboardShown));
         if (keyboardShown){
-            if(keyCode == KeyEvent.KEYCODE_DPAD_CENTER){
+            if(keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER){
                 Cell focus = controller.getFocusController_().getCurrentFocus();
                 Key key = controller.getKeysController().getKeyAtPosition(focus);
 

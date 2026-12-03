@@ -21,7 +21,6 @@ public class FocusController {
             case KeyEvent.KEYCODE_DPAD_LEFT:
                 newCell.setRow(currentFocus.getRow());
                 newCell.setCol(currentFocus.getCol()-1);
-
 //                if(newCell.getRow() == Controller.ROWS-1)
 //                    cols = Controller.COLS-4;
 //                cols = Controller.COLS-1;
@@ -49,6 +48,9 @@ public class FocusController {
             case KeyEvent.KEYCODE_DPAD_UP:
                 newCell.setRow(currentFocus.getRow()-1);
                 newCell.setCol(currentFocus.getCol());
+                break;
+            default:
+                Log.d("kekw", String.valueOf(arrowCode));
                 break;
         }
         return newCell;

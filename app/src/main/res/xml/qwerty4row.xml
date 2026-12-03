@@ -25,7 +25,5 @@
         <Key android:codes="1001" android:keyLabel="␣" />
         <Key android:codes="1002" android:keyLabel="back" />
         <Key android:codes="66" android:keyLabel="enter" />
-        <Key android:codes="-1" android:keyLabel="" />
-        <Key android:codes="-1" android:keyLabel="" />
     </Row>
 </Keyboard>

@@ -14,7 +14,7 @@ import com.dama.utils.Cell;
 
 public class Controller {
     public static int COLS = 11;
-    public static final int ROWS = 2;
+    public static int ROWS = 2;
     public static final int INVALID_KEY = -1;
     public static final int HIDDEN_KEY = -3;
     public static final int SPACE_KEY = 32;
@@ -27,12 +27,19 @@ public class Controller {
 
     public Controller(Context context, FrameLayout rootView, int version) {
         if(version == 3) {
-            COLS = 14;
+            COLS = 12;
+            ROWS = 2;
             keysController = new KeysController(new Keyboard(context, R.xml.qwerty));
         }
-        else{
+        else if(version == 4){
             COLS = 11;
+            ROWS = 2;
             keysController = new KeysController(new Keyboard(context, R.xml.qwerty4row));
+        }
+        else {
+            COLS = 10;
+            ROWS = 4;
+            keysController = new KeysController(new Keyboard(context, R.xml.custom_keyboard));
         }
         focusController = new FocusController();
         focusController.setCurrentFocus(new Cell(1,0)); //q
@@ -41,9 +48,6 @@ public class Controller {
     }
 
     public void drawKeyboard(){
-
-        Log.d("czeka1", String.valueOf(keysController.getAllKeys()));
-        Log.d("ilosc: ", "ilosc: " + COLS + "");
         viewsController.drawKeyboard(keysController.getAllKeys(), focusController.getCurrentFocus());
     }
 

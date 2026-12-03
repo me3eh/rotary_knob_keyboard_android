@@ -13,8 +13,6 @@
         <Key android:codes="4008" android:keyLabel="" />
         <Key android:codes="4009" android:keyLabel="" />
         <Key android:codes="4010" android:keyLabel="" />
-        <Key android:codes="4011" android:keyLabel="" />
-        <Key android:codes="4012" android:keyLabel="" />
     </Row>
     <Row>
         <Key android:codes="3000" android:keyLabel="↑"/>
@@ -31,7 +29,5 @@
         <Key android:codes="1001" android:keyLabel="␣" />
         <Key android:codes="1002" android:keyLabel="⌫" />
         <Key android:codes="66" android:keyLabel="⏎" />
-        <Key android:codes="-1" android:keyLabel="" />
-        <Key android:codes="-1" android:keyLabel="" />
     </Row>
 </Keyboard>
