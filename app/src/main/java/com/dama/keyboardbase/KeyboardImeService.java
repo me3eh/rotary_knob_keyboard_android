@@ -284,12 +284,11 @@ public class KeyboardImeService extends InputMethodService {
                 break;
             case Controller.ENTER_KEY: // 66
                 previousString = "";
-                Cell firstHint = new Cell(0, 1);
-                String value = controller.getLabelAtPosition(firstHint);
+                String wordInsideField = whichWordIsInsideField();
                 wholeWord = "";
                 page = 1;
                 emptySuggestions();
-                if (!value.isEmpty()) ic.commitText(value, 1);
+                if (!wordInsideField.isEmpty()) ic.commitText(wordInsideField, 1);
                 ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
                 ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
                 break;
@@ -301,7 +300,7 @@ public class KeyboardImeService extends InputMethodService {
 
     public void onText(int code) {
         if(code >= 4000 && code <= 4014){
-            Cell hint = new Cell(0, code - 3999);
+            Cell hint = new Cell(0, code - 4000 + firstHintCol());
             String value = controller.getLabelAtPosition(hint);
             commitSuggestion(value);
             Cell newCell = new Cell(1, 0);
@@ -344,13 +343,20 @@ public class KeyboardImeService extends InputMethodService {
             return;
         }
         if (code == 1001){
-            Cell firstHint = new Cell(0, 1);
-            String value = controller.getLabelAtPosition(firstHint);
-            commitSuggestion(value);
+            String wordInsideField = whichWordIsInsideField();
+            commitSuggestion(wordInsideField);
             wholeWord = "";
             page = 1;
             emptySuggestions();
 
+            return;
+        }
+
+        if (KEYBOARD_VERSION == 1) {
+            wholeWord += (char) code;
+            previousString = wholeWord;
+            suggestionQuery();
+            updateSuggestions(suggestions, 1);
             return;
         }
 
@@ -370,6 +376,8 @@ public class KeyboardImeService extends InputMethodService {
         String column = "fourth_column";
         if(KEYBOARD_VERSION == 3)
             column = "three_column";
+        else if(KEYBOARD_VERSION == 1)
+            column = "name";
         String whereClauseWithLength;
         suggestions.clear();
 //        if(wholeWord.length() > 12 || wholeWord.length() < 4 ) {
@@ -408,42 +416,54 @@ public class KeyboardImeService extends InputMethodService {
 //            }
     }
 
+    // custom layout (version 1) has hints from column 0; other layouts have ↓ at column 0
+    private int firstHintCol() {
+        return KEYBOARD_VERSION == 1 ? 0 : 1;
+    }
+
     public void emptySuggestions(){
         int max = Controller.COLS;
 
-        for(int i = 1; i < max; i++) {
+        for(int i = firstHintCol(); i < max; i++) {
             Cell hintCell = new Cell(0, i);
             controller.modifyKeyContent(hintCell, "");
         }
     }
 
+    private String whichWordIsInsideField(){
+        Cell firstHint = new Cell(0, 1);
+        return (KEYBOARD_VERSION == 1) ? wholeWord : controller.getLabelAtPosition(firstHint);
+    }
     public void updateSuggestions(List<String> suggestions, int page) {
 
-        int max = Controller.COLS;
-        int maxWordInRow = Controller.COLS - 1;
+        int first = firstHintCol();
+        int maxWordInRow = Controller.COLS - first;
         int previousSuggestionRange = (page - 1) * maxWordInRow;
         int suggestionRange = page * maxWordInRow;
+        int count = maxWordInRow;
 
         if (suggestions.size() < suggestionRange && suggestions.size() >= previousSuggestionRange)
-            max = suggestions.size() - previousSuggestionRange + 1;
-        if (max > 1){
+            count = suggestions.size() - previousSuggestionRange;
+        if (count > 0){
             previousString = suggestions.get(0);
-            for (int i = 1; i < max; i++) {
-                Cell hintCell = new Cell(0, i);
-                controller.modifyKeyContent(hintCell, suggestions.get(i + previousSuggestionRange - 1));
+            for (int i = 0; i < count; i++) {
+                Cell hintCell = new Cell(0, first + i);
+                controller.modifyKeyContent(hintCell, suggestions.get(previousSuggestionRange + i));
             }
-            for (int i = max; i <= maxWordInRow; ++i) {
-                Cell hintCell = new Cell(0, i);
+            for (int i = count; i < maxWordInRow; i++) {
+                Cell hintCell = new Cell(0, first + i);
                 controller.modifyKeyContent(hintCell, "");
             }
         }
-        else if(max == 1){
+        else {
             emptySuggestions();
-            Log.d("czasami", "weszlo");
+//            Log.d("czasami", "weszlo");
 
-            Cell hintCell = new Cell(0, 1);
+            Cell hintCell = new Cell(0, first);
             controller.modifyKeyContent(hintCell, previousString);
         }
+        if (KEYBOARD_VERSION == 1)
+            previousString = wholeWord;
         ic.setComposingText(previousString, previousString.length());
     }
 
